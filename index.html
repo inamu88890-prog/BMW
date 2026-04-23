@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BMW | The Ultimate Driving Machine</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: #000;
+    color: #fff;
+    overflow-x: hidden;
+  }
+  
+  /* Navigation */
+  nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    padding: 20px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(10px);
+  }
+  .logo {
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, #0066b1, #fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .nav-links { display: flex; gap: 30px; list-style: none; }
+  .nav-links a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    letter-spacing: 1px;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: #0066b1; }
+  
+  /* Hero 3D Section */
+  #hero {
+    position: relative;
+    height: 100vh;
+    width: 100%;
+  }
+  #canvas-container {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-content {
+    position: absolute;
+    top: 50%;
+    left: 50px;
+    transform: translateY(-50%);
+    z-index: 10;
+    pointer-events: none;
+  }
+  .hero-content h1 {
+    font-size: 80px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+  .hero-content h1 span {
+    color: #0066b1;
+  }
+  .hero-content p {
+    font-size: 20px;
+    margin-bottom: 30px;
+    max-width: 400px;
+    opacity: 0.8;
+  }
+  .cta-btn {
+    display: inline-block;
+    padding: 15px 40px;
+    background: linear-gradient(90deg, #0066b1, #0099ff);
+    color: #fff;
+    text-decoration: none;
+    letter-spacing: 2px;
+    font-size: 14px;
+    border-radius: 30px;
+    pointer-events: all;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .cta-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0,102,177,0.5);
+  }
+  
+  .controls-hint {
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    font-size: 12px;
+    opacity: 0.6;
+    letter-spacing: 2px;
+  }
+  
+  .color-picker {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 15px;
+    z-index: 10;
+  }
+  .color-swatch {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid rgba(255,255,255,0.3);
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .color-swatch:hover { transform: scale(1.1); }
+  .color-swatch.active { border-color: #fff; }
+  
+  /* Features Section */
+  .features {
+    padding: 100px 50px;
+    background: linear-gradient(180deg, #000, #111);
+  }
+  .features h2 {
+    text-align: center;
+    font-size: 50px;
+    margin-bottom: 60px;
+    letter-spacing: -1px;
+  }
+  .features h2 span { color: #0066b1; }
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .feature-card {
+    background: linear-gradient(145deg, #1a1a1a, #0d0d0d);
+    padding: 40px 30px;
+    border-radius: 15px;
+    border: 1px solid rgba(0,102,177,0.2);
+    transition: transform 0.4s, border-color 0.4s;
+  }
+  .feature-card:hover {
+    transform: translateY(-10px);
+    border-color: #0066b1;
+  }
+  .feature-card .icon {
+    font-size: 50px;
+    margin-bottom: 20px;
+  }
+  .feature-card h3 {
+    font-size: 22px;
+    margin-bottom: 15px;
+  }
+  .feature-card p {
+    opacity: 0.7;
+    line-height: 1.6;
+  }
+  
+  /* Specs Section */
+  .specs {
+    padding: 100px 50px;
+    background: #000;
+    text-align: center;
+  }
+  .specs h2 { font-size: 50px; margin-bottom: 60px; }
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .spec-item .number {
+    font-size: 60px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #0066b1, #00c6ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .spec-item .label {
+    font-size: 14px;
+    letter-spacing: 2px;
+    opacity: 0.7;
+    margin-top: 10px;
+  }
+  
+  footer {
+    padding: 40px;
+    text-align: center;
+    background: #0a0a0a;
+    border-top: 1px solid rgba(0,102,177,0.2);
+    opacity: 0.7;
+    font-size: 14px;
+  }
+  
+  @media (max-width: 768px) {
+    .hero-content h1 { font-size: 50px; }
+    nav { padding: 15px 20px; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">◉ BMW</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#specs">Specs</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div id="canvas-container"></div>
+  <div class="hero-content">
+    <h1>THE NEW<br><span>BMW M8</span></h1>
+    <p>Engineered for excellence. Built for the road. Experience pure driving pleasure.</p>
+    <a href="#features" class="cta-btn">DISCOVER MORE</a>
+  </div>
+  <div class="color-picker">
+    <div class="color-swatch active" data-color="#1a1a1a" style="background:#1a1a1a"></div>
+    <div class="color-swatch" data-color="#c0392b" style="background:#c0392b"></div>
+    <div class="color-swatch" data-color="#0066b1" style="background:#0066b1"></div>
+    <div class="color-swatch" data-color="#ecf0f1" style="background:#ecf0f1"></div>
+    <div class="color-swatch" data-color="#f39c12" style="background:#f39c12"></div>
+  </div>
+  <div class="controls-hint">🖱 DRAG TO ROTATE • SCROLL TO ZOOM</div>
+</section>
+
+<section id="features" class="features">
+  <h2>POWER. <span>PRECISION.</span> PERFORMANCE.</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="icon">⚡</div>
+      <h3>Twin-Turbo V8</h3>
+      <p>Revolutionary 4.4L M TwinPower Turbo V8 engine delivering unmatched power and response.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🏁</div>
+      <h3>M xDrive</h3>
+      <p>Intelligent all-wheel drive system optimized for ultimate performance and control.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🎯</div>
+      <h3>Precision Handling</h3>
+      <p>Active M Differential and adaptive M suspension for razor-sharp cornering.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">💎</div>
+      <h3>Luxury Interior</h3>
+      <p>Handcrafted Merino leather, carbon fiber trim, and cutting-edge iDrive technology.</p>
+    </div>
+  </div>
+</section>
+
+<section id="specs" class="specs">
+  <h2>PERFORMANCE FIGURES</h2>
+  <div class="specs-grid">
+    <div class="spec-item">
+      <div class="number">617</div>
+      <div class="label">HORSEPOWER</div>
+    </div>
+    <div class="spec-item">
+      <div class="number">2.5s</div>
+      <div class="label">0-60 MPH</div>
+    </div>
+    <div class="spec-item">
+      <div class="number">190</div>
+      <div class="label">TOP SPEED (MPH)</div>
+    </div>
+    <div class="spec-item">
+      <div class="number">553</div>
+      <div class="label">LB-FT TORQUE</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2025 BMW 3D Experience • The Ultimate Driving Machine
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Scene Setup
+const container = document.getElementById('canvas-container');
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x000000, 10, 30);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 100);
+camera.position.set(6, 3, 8);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+// Lighting
+const ambient = new THREE.AmbientLight(0xffffff, 0.3);
+scene.add(ambient);
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 1);
+keyLight.position.set(5, 10, 5);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.width = 2048;
+keyLight.shadow.mapSize.height = 2048;
+scene.add(keyLight);
+
+const blueLight = new THREE.PointLight(0x0066b1, 2, 20);
+blueLight.position.set(-5, 3, -5);
+scene.add(blueLight);
+
+const rimLight = new THREE.PointLight(0xff6b00, 1.5, 15);
+rimLight.position.set(5, 2, -5);
+scene.add(rimLight);
+
+// Ground with reflection effect
+const groundGeo = new THREE.CircleGeometry(15, 64);
+const groundMat = new THREE.MeshStandardMaterial({
+  color: 0x0a0a0a,
+  metalness: 0.8,
+  roughness: 0.3
+});
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI/2;
+ground.position.y = -0.5;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Grid
+const grid = new THREE.GridHelper(30, 30, 0x0066b1, 0x111111);
+grid.position.y = -0.49;
+scene.add(grid);
+
+// BMW Car Group
+const car = new THREE.Group();
+let bodyMaterial;
+
+function buildCar() {
+  // Body Material
+  bodyMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0x1a1a1a,
+    metalness: 0.9,
+    roughness: 0.15,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.1
+  });
+  
+  // Main Body (lower part)
+  const bodyGeo = new THREE.BoxGeometry(4.5, 0.8, 2);
+  const body = new THREE.Mesh(bodyGeo, bodyMaterial);
+  body.position.y = 0.3;
+  body.castShadow = true;
+  car.add(body);
+  
+  // Hood (front)
+  const hoodGeo = new THREE.BoxGeometry(1.5, 0.15, 1.9);
+  const hood = new THREE.Mesh(hoodGeo, bodyMaterial);
+  hood.position.set(1.4, 0.75, 0);
+  hood.castShadow = true;
+  car.add(hood);
+  
+  // Trunk (back)
+  const trunkGeo = new THREE.BoxGeometry(1.2, 0.15, 1.9);
+  const trunk = new THREE.Mesh(trunkGeo, bodyMaterial);
+  trunk.position.set(-1.5, 0.75, 0);
+  trunk.castShadow = true;
+  car.add(trunk);
+  
+  // Cabin / Roof
+  const cabinGeo = new THREE.BoxGeometry(2.2, 0.7, 1.8);
+  const cabin = new THREE.Mesh(cabinGeo, bodyMaterial);
+  cabin.position.set(-0.1, 1.05, 0);
+  cabin.castShadow = true;
+  car.add(cabin);
+  
+  // Windows
+  const windowMat = new THREE.MeshPhysicalMaterial({
+    color: 0x111111,
+    metalness: 0.3,
+    roughness: 0.1,
+    transmission: 0.5,
+    transparent: true,
+    opacity: 0.7
+  });
+  
+  // Windshield (angled front)
+  const windshieldGeo = new THREE.BoxGeometry(0.8, 0.65, 1.75);
+  const windshield = new THREE.Mesh(windshieldGeo, windowMat);
+  windshield.position.set(0.95, 1.05, 0);
+  windshield.rotation.z = -0.35;
+  car.add(windshield);
+  
+  // Rear window
+  const rearWindow = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.65, 1.75), windowMat);
+  rearWindow.position.set(-1.1, 1.05, 0);
+  rearWindow.rotation.z = 0.35;
+  car.add(rearWindow);
+  
+  // Side windows
+  const sideWinGeo = new THREE.BoxGeometry(2, 0.5, 0.05);
+  const sideWinL = new THREE.Mesh(sideWinGeo, windowMat);
+  sideWinL.position.set(-0.1, 1.1, 0.91);
+  car.add(sideWinL);
+  const sideWinR = new THREE.Mesh(sideWinGeo, windowMat);
+  sideWinR.position.set(-0.1, 1.1, -0.91);
+  car.add(sideWinR);
+  
+  // BMW Grille (kidney)
+  const grilleMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, metalness: 0.9, roughness: 0.3 });
+  const grilleFrameMat = new THREE.MeshStandardMaterial({ color: 0x333333, metalness: 1, roughness: 0.2 });
+  
+  const grilleL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 0.35), grilleMat);
+  grilleL.position.set(2.26, 0.45, -0.25);
+  car.add(grilleL);
+  const grilleR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 0.35), grilleMat);
+  grilleR.position.set(2.26, 0.45, 0.25);
+  car.add(grilleR);
+  
+  // Headlights
+  const headlightMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: 0xccddff,
+    emissiveIntensity: 0.8
+  });
+  const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.15, 0.5), headlightMat);
+  hlL.position.set(2.26, 0.55, -0.75);
+  car.add(hlL);
+  const hlR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.15, 0.5), headlightMat);
+  hlR.position.set(2.26, 0.55, 0.75);
+  car.add(hlR);
+  
+  // Taillights
+  const tailMat = new THREE.MeshStandardMaterial({
+    color: 0xff0000,
+    emissive: 0xff0000,
+    emissiveIntensity: 0.6
+  });
+  const tlL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.2, 0.7), tailMat);
+  tlL.position.set(-2.26, 0.5, -0.6);
+  car.add(tlL);
+  const tlR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.2, 0.7), tailMat);
+  tlR.position.set(-2.26, 0.5, 0.6);
+  car.add(tlR);
+  
+  // Wheels
+  const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.3, 32);
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.9 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xaaaaaa, metalness: 1, roughness: 0.3 });
+  
+  const wheelPositions = [
+    [1.4, -0.1, 1], [1.4, -0.1, -1],
+    [-1.4, -0.1, 1], [-1.4, -0.1, -1]
+  ];
+  
+  wheelPositions.forEach(pos => {
+    const wheelGroup = new THREE.Group();
+    const tire = new THREE.Mesh(wheelGeo, tireMat);
+    tire.rotation.x = Math.PI/2;
+    tire.castShadow = true;
+    wheelGroup.add(tire);
+    
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.31, 16), rimMat);
+    rim.rotation.x = Math.PI/2;
+    wheelGroup.add(rim);
+    
+    // Spokes
+    for (let i = 0; i < 5; i++) {
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.05), rimMat);
+      spoke.rotation.x = (i * Math.PI*2)/5;
+      wheelGroup.add(spoke);
+    }
+    
+    wheelGroup.position.set(...pos);
+    wheelGroup.name = 'wheel';
+    car.add(wheelGroup);
+  });
+  
+  // Side skirts
+  const skirtMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, metalness: 0.7, roughness: 0.4 });
+  const skirtL = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.2, 0.1), skirtMat);
+  skirtL.position.set(0, 0, 1.01);
+  car.add(skirtL);
+  const skirtR = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.2, 0.1), skirtMat);
+  skirtR.position.set(0, 0, -1.01);
+  car.add(skirtR);
+  
+  // Front bumper accent
+  const bumperAcc = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 1.5), new THREE.MeshStandardMaterial({ color: 0x0066b1, metalness: 0.8 }));
+  bumperAcc.position.set(2.26, 0.15, 0);
+  car.add(bumperAcc);
+}
+
+buildCar();
+scene.add(car);
+
+// BMW Logo (emblem on hood)
+const emblemGeo = new THREE.CircleGeometry(0.15, 32);
+const emblemMat = new THREE.MeshStandardMaterial({ color: 0x0066b1, metalness: 0.7 });
+const emblem = new THREE.Mesh(emblemGeo, emblemMat);
+emblem.position.set(2.27, 0.5, 0);
+emblem.rotation.y = Math.PI/2;
+scene.add(emblem);
+
+// Mouse controls
+let isDragging = false;
+let previousMouseX = 0;
+let previousMouseY = 0;
+let targetRotationY = 0;
+let targetRotationX = 0;
+let currentRotationY = 0;
+let currentRotationX = 0;
+let zoom = 10;
+let targetZoom = 10;
+
+renderer.domElement.addEventListener('mousedown', (e) => {
+  isDragging = true;
+  previousMouseX = e.clientX;
+  previousMouseY = e.clientY;
+});
+window.addEventListener('mousemove', (e) => {
+  if (isDragging) {
+    targetRotationY += (e.clientX - previousMouseX) * 0.01;
+    targetRotationX += (e.clientY - previousMouseY) * 0.005;
+    targetRotationX = Math.max(-0.5, Math.min(0.8, targetRotationX));
+    previousMouseX = e.clientX;
+    previousMouseY = e.clientY;
+  }
+});
+window.addEventListener('mouseup', () => isDragging = false);
+
+renderer.domElement.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  targetZoom += e.deltaY * 0.01;
+  targetZoom = Math.max(5, Math.min(20, targetZoom));
+});
+
+// Touch controls
+renderer.domElement.addEventListener('touchstart', (e) => {
+  isDragging = true;
+  previousMouseX = e.touches[0].clientX;
+  previousMouseY = e.touches[0].clientY;
+});
+renderer.domElement.addEventListener('touchmove', (e) => {
+  if (isDragging) {
+    targetRotationY += (e.touches[0].clientX - previousMouseX) * 0.01;
+    targetRotationX += (e.touches[0].clientY - previousMouseY) * 0.005;
+    targetRotationX = Math.max(-0.5, Math.min(0.8, targetRotationX));
+    previousMouseX = e.touches[0].clientX;
+    previousMouseY = e.touches[0].clientY;
+  }
+});
+renderer.domElement.addEventListener('touchend', () => isDragging = false);
+
+// Color picker
+document.querySelectorAll('.color-swatch').forEach(s => {
+  s.addEventListener('click', () => {
+    document.querySelectorAll('.color-swatch').forEach(x => x.classList.remove('active'));
+    s.classList.add('active');
+    bodyMaterial.color.set(s.dataset.color);
+  });
+});
+
+// Auto-rotate when idle
+let idleTime = 0;
+
+// Animation loop
+function animate() {
+  requestAnimationFrame(animate);
+  
+  if (!isDragging) {
+    idleTime += 0.01;
+    if (idleTime > 2) {
+      targetRotationY += 0.003;
+    }
+  } else {
+    idleTime = 0;
+  }
+  
+  currentRotationY += (targetRotationY - currentRotationY) * 0.1;
+  currentRotationX += (targetRotationX - currentRotationX) * 0.1;
+  zoom += (targetZoom - zoom) * 0.1;
+  
+  car.rotation.y = currentRotationY;
+  
+  camera.position.x = Math.sin(0) * zoom;
+  camera.position.z = Math.cos(0) * zoom;
+  camera.position.y = 3 + currentRotationX * 3;
+  camera.lookAt(0, 0.5, 0);
+  
+  // Rotate wheels
+  car.children.forEach(child => {
+    if (child.name === 'wheel') {
+      child.children[0].rotation.z += 0.05;
+      child.children[1].rotation.z += 0.05;
+    }
+  });
+  
+  // Pulsing blue light
+  blueLight.intensity = 2 + Math.sin(Date.now() * 0.002) * 0.5;
+  
+  renderer.render(scene, camera);
+}
+animate();
+
+// Resize handling
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>
